@@ -1,0 +1,2460 @@
+/* ============================================================================
+   HANDVERSE / 手宇宙 — styles.css
+   Cinematic "note observatory": near-black teal, cream stars, mint instrument
+   accents, hairline rules, a live glass mirror. Contract: DOM.md / ARCHITECTURE.md.
+   No external fonts, images, or dependencies. Grain is an inline SVG data URI.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens & shell
+   -------------------------------------------------------------------------- */
+
+/* ItemView contentEl: kill Obsidian's default reading padding so the scene can
+   run edge-to-edge. Higher specificity instead of a forced override. */
+.workspace-leaf-content .view-content.hv-leaf {
+  padding: 0;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+
+.hv-root {
+  --hv-bg: var(--background-primary);
+  --hv-bg-2: var(--background-secondary);
+  --hv-panel: color-mix(in srgb, var(--background-primary) 78%, transparent);
+  --hv-line: color-mix(in srgb, var(--text-normal) 12%, transparent);
+  --hv-line-soft: color-mix(in srgb, var(--text-normal) 7%, transparent);
+  --hv-ink: var(--text-normal);
+  --hv-muted: var(--text-muted);
+  --hv-dim: var(--text-faint);
+  --hv-mint: var(--interactive-accent);
+  --hv-amber: var(--color-orange);
+  --hv-rose: var(--color-red);
+
+  --hv-ui: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --hv-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --hv-serif: Georgia, "Songti SC", "SimSun", serif;
+
+  --hv-rail-w: 340px;
+  --hv-pad: 18px;
+  --hv-topbar-h: 64px;
+  --hv-accent: var(--hv-mint);
+  --hv-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hv-rail-w);
+  grid-template-rows: var(--hv-topbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    "topbar topbar"
+    "stage rail";
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 14% -18%, color-mix(in srgb, var(--interactive-accent) 4%, transparent), transparent 58%),
+    var(--hv-bg);
+  color: var(--hv-ink);
+  font-family: var(--hv-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-user-select: none;
+  user-select: none;
+  accent-color: var(--hv-mint);
+  color-scheme: dark;
+}
+
+.hv-root,
+.hv-root *,
+.hv-root *::before,
+.hv-root *::after {
+  box-sizing: border-box;
+}
+
+.hv-root h1,
+.hv-root h2,
+.hv-root p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.hv-root button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--hv-ui);
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hv-root ::selection {
+  background: color-mix(in srgb, var(--interactive-accent) 24%, transparent);
+  color: var(--hv-ink);
+}
+
+.hv-root .hv-icon-btn:focus-visible,
+.hv-root .hv-primary-btn:focus-visible,
+.hv-root .hv-zoom-btn:focus-visible,
+.hv-root .hv-cam-btn:focus-visible,
+.hv-root .hv-cam-cycle:focus-visible,
+.hv-root .hv-hint-close:focus-visible,
+.hv-root .hv-help-close:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--interactive-accent) 58%, transparent);
+  outline-offset: 2px;
+}
+
+.hv-root .hv-mode:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--interactive-accent) 50%, transparent);
+  outline-offset: -1px;
+}
+
+/* data-mode drives the tiny active-icon tint only; the active rail tick stays mint. */
+.hv-root[data-mode="centralized"] { --hv-accent: var(--hv-mint); }
+.hv-root[data-mode="decentralized"] { --hv-accent: var(--hv-amber); }
+.hv-root[data-mode="distributed"] { --hv-accent: var(--hv-rose); }
+
+/* --------------------------------------------------------------------------
+   2. Topbar
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-topbar {
+  grid-area: topbar;
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 16px 0 22px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 92%, transparent), color-mix(in srgb, var(--background-primary) 72%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 18px 36px -32px color-mix(in srgb, var(--background-primary) 90%, transparent);
+}
+
+.hv-root .hv-topbar::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: -1px;
+  left: 18px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--interactive-accent) 14%, transparent) 34%, transparent 78%);
+}
+
+.hv-root .hv-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.hv-root .hv-brand-mark {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--hv-mint);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--interactive-accent) 7%, transparent),
+    0 0 11px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.hv-root .hv-brand-name {
+  font-family: var(--hv-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--hv-ink);
+  white-space: nowrap;
+}
+
+.hv-root .hv-brand-sep {
+  font-family: var(--hv-mono);
+  font-size: 10px;
+  color: var(--hv-dim);
+  opacity: 0.55;
+}
+
+.hv-root .hv-brand-sub {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--hv-muted);
+  white-space: nowrap;
+}
+
+.hv-root .hv-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.hv-root .hv-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-right: 4px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 11%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--background-primary) 52%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--hv-dim);
+  white-space: nowrap;
+  transition:
+    color 0.25s var(--hv-ease),
+    border-color 0.25s var(--hv-ease),
+    background 0.25s var(--hv-ease);
+}
+
+.hv-root .hv-status-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--hv-dim);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-muted) 8%, transparent);
+  transition:
+    background 0.25s var(--hv-ease),
+    box-shadow 0.25s var(--hv-ease);
+}
+
+.hv-root .hv-status-text {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hv-root .hv-status-chip[data-state="idle"] {
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-status-chip[data-state="idle"] .hv-status-dot {
+  background: var(--hv-dim);
+}
+
+.hv-root .hv-status-chip[data-state="loading"] {
+  color: color-mix(in srgb, var(--color-orange) 92%, transparent);
+  border-color: color-mix(in srgb, var(--color-orange) 22%, transparent);
+  background: color-mix(in srgb, var(--color-orange) 4%, transparent);
+}
+
+.hv-root .hv-status-chip[data-state="loading"] .hv-status-dot {
+  background: var(--hv-amber);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-orange) 55%, transparent);
+  animation: hv-pulse 1.4s ease-in-out infinite;
+}
+
+.hv-root .hv-status-chip[data-state="ready"] {
+  color: color-mix(in srgb, var(--interactive-accent) 88%, transparent);
+  border-color: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+}
+
+.hv-root .hv-status-chip[data-state="ready"] .hv-status-dot {
+  background: var(--hv-mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 8%, transparent), 0 0 8px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.hv-root .hv-status-chip[data-state="live"] {
+  color: var(--hv-mint);
+  border-color: color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
+}
+
+.hv-root .hv-status-chip[data-state="live"] .hv-status-dot {
+  background: var(--hv-mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 10%, transparent), 0 0 10px color-mix(in srgb, var(--interactive-accent) 70%, transparent);
+  animation: hv-pulse 2.2s ease-in-out infinite;
+}
+
+.hv-root .hv-status-chip[data-state="error"] {
+  color: color-mix(in srgb, var(--color-red) 94%, transparent);
+  border-color: color-mix(in srgb, var(--color-red) 26%, transparent);
+  background: color-mix(in srgb, var(--color-red) 6%, transparent);
+}
+
+.hv-root .hv-status-chip[data-state="error"] .hv-status-dot {
+  background: var(--hv-rose);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-red) 45%, transparent);
+}
+
+.hv-root .hv-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--hv-muted);
+  cursor: pointer;
+  transition:
+    color 0.18s var(--hv-ease),
+    background 0.18s var(--hv-ease),
+    border-color 0.18s var(--hv-ease),
+    transform 0.12s var(--hv-ease);
+}
+
+.hv-root .hv-icon-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  stroke-width: 1.4px;
+}
+
+.hv-root .hv-icon-btn:hover {
+  color: var(--hv-ink);
+  border-color: color-mix(in srgb, var(--text-normal) 12%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 6%, transparent);
+}
+
+.hv-root .hv-icon-btn:active {
+  transform: translateY(1px);
+}
+
+.hv-root[data-camera="loading"] .hv-icon-btn[data-action="camera"] {
+  color: var(--hv-amber);
+  border-color: color-mix(in srgb, var(--color-orange) 16%, transparent);
+  background: color-mix(in srgb, var(--color-orange) 4%, transparent);
+}
+
+.hv-root[data-camera="loading"] .hv-icon-btn[data-action="camera"] svg {
+  animation: hv-breathe 1.8s ease-in-out infinite;
+}
+
+.hv-root[data-camera="ready"] .hv-icon-btn[data-action="camera"],
+.hv-root .hv-icon-btn.is-on {
+  color: var(--hv-mint);
+  border-color: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 5%, transparent);
+}
+
+.hv-root[data-camera="error"] .hv-icon-btn[data-action="camera"] {
+  color: var(--hv-rose);
+  border-color: color-mix(in srgb, var(--color-red) 20%, transparent);
+  background: color-mix(in srgb, var(--color-red) 5%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   3. Stage & atmosphere
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: grab;
+  background:
+    radial-gradient(120% 90% at 45% 38%, var(--background-primary) 0%, var(--background-primary) 48%, var(--background-primary) 100%);
+}
+
+.hv-root .hv-stage:active {
+  cursor: grabbing;
+}
+
+.hv-root .hv-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hv-root .hv-scene.is-dragging {
+  cursor: grabbing;
+}
+
+/* No filter on either canvas: the renderer owns labels, grade, and glow. */
+
+.hv-root .hv-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 46%, transparent 30%, color-mix(in srgb, var(--background-primary) 30%, transparent) 72%, color-mix(in srgb, var(--background-primary) 64%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 44%, transparent) 0%, transparent 16%, transparent 84%, color-mix(in srgb, var(--background-primary) 50%, transparent) 100%);
+}
+
+.hv-root .hv-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='hvGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23hvGrain)' opacity='0.55'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.hv-root .hv-stage-corners {
+  position: absolute;
+  inset: 18px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hv-root .hv-stage-corners i {
+  position: absolute;
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 0 solid color-mix(in srgb, var(--text-normal) 16%, transparent);
+}
+
+.hv-root .hv-stage-corners i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.hv-root .hv-stage-corners i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.hv-root .hv-stage-corners i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.hv-root .hv-stage-corners i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.hv-root .hv-stage-caption {
+  position: absolute;
+  top: 24px;
+  left: 36px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 300px;
+  pointer-events: none;
+}
+
+.hv-root .hv-stage-caption::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--interactive-accent) 60%, transparent), transparent);
+}
+
+.hv-root .hv-stage-caption-en {
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--text-normal) 42%, transparent);
+  white-space: nowrap;
+}
+
+.hv-root .hv-stage-caption-zh {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--hv-dim);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. Stage overlays: loading, empty, tooltip, zoom, status, gesture hint
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  pointer-events: none;
+  background: radial-gradient(58% 46% at 50% 50%, color-mix(in srgb, var(--background-primary) 55%, transparent), transparent 76%);
+  transition: opacity 0.3s var(--hv-ease), visibility 0.3s;
+}
+
+.hv-root .hv-spinner {
+  width: 22px;
+  height: 22px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 14%, transparent);
+  border-top-color: var(--hv-mint);
+  border-radius: 50%;
+  animation: hv-spin 1.15s linear infinite;
+}
+
+.hv-root .hv-loading-text {
+  font-family: var(--hv-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--hv-muted);
+}
+
+.hv-root .hv-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(330px, calc(100% - 40px));
+  padding: 26px 28px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--background-primary) 92%, transparent), color-mix(in srgb, var(--background-primary) 96%, transparent));
+  box-shadow:
+    0 30px 70px -36px color-mix(in srgb, var(--background-primary) 95%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 4%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  text-align: center;
+  translate: -50% -50%;
+  transition: opacity 0.24s var(--hv-ease), translate 0.24s var(--hv-ease), visibility 0.24s;
+}
+
+.hv-root .hv-empty-kicker {
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-empty p {
+  font-family: var(--hv-serif);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--hv-ink);
+}
+
+.hv-root .hv-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  margin-top: 4px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 32%, transparent);
+  border-radius: 3px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--interactive-accent) 12%, transparent), color-mix(in srgb, var(--interactive-accent) 5%, transparent));
+  color: var(--hv-mint);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  transition:
+    background 0.2s var(--hv-ease),
+    border-color 0.2s var(--hv-ease),
+    box-shadow 0.2s var(--hv-ease);
+}
+
+.hv-root .hv-primary-btn:hover {
+  border-color: color-mix(in srgb, var(--interactive-accent) 52%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--interactive-accent) 18%, transparent), color-mix(in srgb, var(--interactive-accent) 8%, transparent));
+  box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.hv-root .hv-primary-btn:active {
+  transform: translateY(1px);
+}
+
+.hv-root .hv-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  max-width: 248px;
+  padding: 10px 12px 11px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 13%, transparent);
+  border-radius: 3px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--background-primary) 94%, transparent), color-mix(in srgb, var(--background-primary) 96%, transparent));
+  box-shadow:
+    0 18px 42px -18px color-mix(in srgb, var(--background-primary) 90%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 4%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  pointer-events: none;
+  translate: 0 4px;
+  transition: opacity 0.16s var(--hv-ease), translate 0.16s var(--hv-ease), visibility 0.16s;
+}
+
+.hv-root .hv-tip-kicker {
+  font-family: var(--hv-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-tip-kicker:empty,
+.hv-root .hv-tip-tags:empty {
+  display: none;
+}
+
+.hv-root .hv-tip-title {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--hv-ink);
+  letter-spacing: 0.01em;
+}
+
+.hv-root .hv-tip-tags {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--hv-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--interactive-accent) 62%, transparent);
+}
+
+.hv-root .hv-tip-action {
+  display: block;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent);
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--hv-muted);
+}
+
+.hv-root .hv-zoom {
+  position: absolute;
+  right: 18px;
+  bottom: 52px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 11%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--background-primary) 58%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: 0 14px 30px -20px color-mix(in srgb, var(--background-primary) 90%, transparent);
+}
+
+.hv-root .hv-zoom-btn {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  color: var(--hv-muted);
+  font-family: var(--hv-mono);
+  font-size: 13px;
+  line-height: 1;
+  transition: color 0.16s var(--hv-ease), background 0.16s var(--hv-ease);
+}
+
+.hv-root .hv-zoom-btn:hover {
+  color: var(--hv-ink);
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+}
+
+.hv-root .hv-zoom-btn:active {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  color: var(--hv-mint);
+}
+
+.hv-root .hv-bottom-status {
+  position: absolute;
+  left: 22px;
+  bottom: 17px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: calc(100% - 120px);
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  color: var(--hv-dim);
+  white-space: nowrap;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--background-primary) 90%, transparent);
+}
+
+.hv-root .hv-bottom-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hv-root .hv-bottom-item b,
+.hv-root .hv-node-count,
+.hv-root .hv-edge-count {
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--text-normal) 86%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hv-root .hv-bottom-divider {
+  width: 1px;
+  height: 9px;
+  flex: none;
+  background: color-mix(in srgb, var(--text-normal) 13%, transparent);
+}
+
+.hv-root .hv-bottom-mode {
+  color: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+  letter-spacing: 0.1em;
+}
+
+.hv-root .hv-bottom-hint {
+  color: color-mix(in srgb, var(--text-muted) 90%, transparent);
+  letter-spacing: 0.08em;
+}
+
+.hv-root .hv-gesture-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 48px);
+  padding: 7px 8px 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 13%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 82%, transparent), color-mix(in srgb, var(--background-primary) 78%, transparent));
+  box-shadow:
+    0 16px 36px -22px color-mix(in srgb, var(--background-primary) 95%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 5%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--text-normal) 80%, transparent);
+  white-space: nowrap;
+  translate: -50% 0;
+  transition: opacity 0.24s var(--hv-ease), translate 0.24s var(--hv-ease), visibility 0.24s;
+}
+
+.hv-root .hv-gesture-finger {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 50%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--interactive-accent) 34%, transparent), color-mix(in srgb, var(--interactive-accent) 5%, transparent) 70%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+  animation: hv-finger 3.4s ease-in-out infinite;
+}
+
+.hv-root .hv-gesture-hint > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hv-root .hv-hint-close {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  border-radius: 50%;
+  color: var(--hv-dim);
+  font-size: 14px;
+  line-height: 1;
+  transition: color 0.16s var(--hv-ease), background 0.16s var(--hv-ease);
+}
+
+.hv-root .hv-hint-close:hover {
+  color: var(--hv-ink);
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+}
+
+.hv-root .hv-camera-source {
+  display: none !important;
+}
+
+/* data-visible contract for every toggleable stage layer */
+.hv-root .hv-loading[data-visible="false"],
+.hv-root .hv-empty[data-visible="false"],
+.hv-root .hv-tooltip[data-visible="false"],
+.hv-root .hv-gesture-hint[data-visible="false"],
+.hv-root .hv-help-modal[data-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hv-root .hv-empty[data-visible="false"] {
+  translate: -50% calc(-50% + 8px);
+}
+
+.hv-root .hv-tooltip[data-visible="false"] {
+  translate: 0 4px;
+}
+
+.hv-root .hv-gesture-hint[data-visible="false"] {
+  translate: -50% 6px;
+}
+
+.hv-root .hv-empty[data-visible="true"],
+.hv-root .hv-tooltip[data-visible="true"],
+.hv-root .hv-gesture-hint[data-visible="true"] {
+  translate: -50% 0;
+}
+
+.hv-root .hv-empty[data-visible="true"] {
+  translate: -50% -50%;
+}
+
+.hv-root .hv-tooltip[data-visible="true"] {
+  translate: 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Rail shell
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-rail {
+  grid-area: rail;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px var(--hv-pad) 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-left: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent);
+  background:
+    radial-gradient(120% 38% at 82% 0%, color-mix(in srgb, var(--interactive-accent) 5%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 92%, transparent) 0%, color-mix(in srgb, var(--background-primary) 95%, transparent) 46%, color-mix(in srgb, var(--background-primary) 97%, transparent) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.12);
+  backdrop-filter: blur(20px) saturate(1.12);
+  box-shadow:
+    inset 1px 0 0 color-mix(in srgb, var(--text-normal) 2%, transparent),
+    -28px 0 64px -48px color-mix(in srgb, var(--background-primary) 90%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-normal) 14%, transparent) transparent;
+}
+
+.hv-root .hv-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--interactive-accent) 20%, transparent) 18%, color-mix(in srgb, var(--text-normal) 8%, transparent) 56%, transparent 94%);
+}
+
+.hv-root .hv-rail::-webkit-scrollbar {
+  width: 4px;
+}
+
+.hv-root .hv-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hv-root .hv-rail::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-normal) 13%, transparent);
+}
+
+.hv-root .hv-rail-head {
+  flex: none;
+}
+
+.hv-root .hv-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: var(--hv-dim);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hv-root .hv-kicker::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  flex: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--interactive-accent) 65%, transparent), color-mix(in srgb, var(--interactive-accent) 8%, transparent));
+}
+
+.hv-root .hv-title {
+  margin: 9px 0 0;
+  font-family: var(--hv-serif);
+  font-size: clamp(40px, 3.5vw, 54px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  color: var(--hv-ink);
+  text-shadow: 0 0 36px color-mix(in srgb, var(--text-normal) 5%, transparent);
+}
+
+.hv-root .hv-title span {
+  display: block;
+}
+
+.hv-root .hv-lede {
+  margin: 9px 0 0;
+  max-width: 30ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--hv-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Mode selector — instrument switches
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-mode-list {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+}
+
+.hv-root .hv-mode {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--hv-muted);
+  text-align: left;
+  transition:
+    color 0.2s var(--hv-ease),
+    background 0.2s var(--hv-ease),
+    border-color 0.2s var(--hv-ease),
+    box-shadow 0.2s var(--hv-ease);
+}
+
+.hv-root .hv-mode:not(.is-active):hover {
+  color: var(--hv-ink);
+  border-color: color-mix(in srgb, var(--text-normal) 7%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+}
+
+.hv-root .hv-mode-icon {
+  width: 26px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--text-normal) 30%, transparent);
+  font-size: 0;
+  line-height: 1;
+  opacity: 0.9;
+  transition: color 0.2s var(--hv-ease), opacity 0.2s var(--hv-ease);
+}
+
+.hv-root .hv-mode-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  overflow: visible;
+  stroke-width: 1.1px;
+}
+
+.hv-root .hv-mode:not(.is-active):hover .hv-mode-icon {
+  color: var(--hv-muted);
+  opacity: 1;
+}
+
+.hv-root .hv-mode-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hv-root .hv-mode-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--hv-muted);
+  white-space: nowrap;
+  transition: color 0.2s var(--hv-ease);
+}
+
+.hv-root .hv-mode-title em {
+  font-family: var(--hv-mono);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--hv-dim);
+  transition: color 0.2s var(--hv-ease);
+}
+
+.hv-root .hv-mode-desc {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--hv-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s var(--hv-ease);
+}
+
+.hv-root .hv-mode.is-active {
+  border-color: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--interactive-accent) 8%, transparent), color-mix(in srgb, var(--interactive-accent) 2%, transparent) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 3%, transparent),
+    0 0 22px -16px color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+}
+
+.hv-root .hv-mode.is-active::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: -1px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--hv-mint);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+}
+
+.hv-root .hv-mode.is-active .hv-mode-icon {
+  color: var(--hv-accent);
+  opacity: 1;
+}
+
+.hv-root .hv-mode.is-active .hv-mode-title {
+  color: var(--hv-ink);
+}
+
+.hv-root .hv-mode.is-active .hv-mode-title em {
+  color: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+}
+
+.hv-root .hv-mode.is-active .hv-mode-desc {
+  color: var(--hv-muted);
+}
+
+.hv-root .hv-rule {
+  flex: none;
+  height: 1px;
+  margin: 9px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text-normal) 15%, transparent), color-mix(in srgb, var(--text-normal) 4%, transparent) 56%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   7. Mirror
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-mirror-block {
+  flex: none;
+}
+
+.hv-root .hv-mirror-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.hv-root .hv-mirror-label {
+  font-family: var(--hv-mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--hv-muted);
+}
+
+.hv-root .hv-mirror-sub {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-mirror {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 28%, transparent);
+  border-radius: 2px;
+  background:
+    radial-gradient(120% 100% at 50% 18%, var(--background-secondary) 0%, var(--background-primary) 74%);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--text-normal) 4%, transparent) inset,
+    0 0 30px color-mix(in srgb, var(--background-primary) 55%, transparent) inset,
+    0 18px 40px -26px color-mix(in srgb, var(--background-primary) 95%, transparent),
+    0 0 26px -16px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+  isolation: isolate;
+}
+
+.hv-root .hv-mirror::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 50%, transparent 52%, color-mix(in srgb, var(--background-primary) 55%, transparent) 100%);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--background-primary) 55%, transparent);
+}
+
+.hv-root .hv-mirror::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text-normal) 4%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 8%, transparent);
+}
+
+.hv-root .hv-mirror-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--background-primary);
+  opacity: 0.55;
+  transition: opacity 0.3s var(--hv-ease);
+}
+
+.hv-root[data-camera="off"] .hv-mirror-canvas {
+  opacity: 0.34;
+}
+
+.hv-root[data-camera="loading"] .hv-mirror-canvas {
+  opacity: 0.45;
+}
+
+.hv-root[data-camera="ready"] .hv-mirror-canvas {
+  opacity: 1;
+}
+
+.hv-root[data-camera="error"] .hv-mirror-canvas {
+  opacity: 0.22;
+}
+
+.hv-root .hv-mirror-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, color-mix(in srgb, var(--text-normal) 6%, transparent) 0%, color-mix(in srgb, var(--text-normal) 2%, transparent) 22%, transparent 43%),
+    linear-gradient(300deg, color-mix(in srgb, var(--interactive-accent) 4%, transparent), transparent 38%);
+  mix-blend-mode: screen;
+}
+
+.hv-root .hv-mirror-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--background-primary) 20%, transparent) 0px,
+    color-mix(in srgb, var(--background-primary) 20%, transparent) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.55;
+}
+
+.hv-root .hv-mirror-scan::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: -38%;
+  height: 32%;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--interactive-accent) 4%, transparent) 60%, color-mix(in srgb, var(--interactive-accent) 10%, transparent) 100%);
+  animation: hv-scan 9s linear infinite;
+}
+
+.hv-root .hv-mirror-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 70%, transparent), transparent);
+}
+
+.hv-root .hv-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--hv-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--color-red) 55%, transparent);
+  transition: color 0.3s var(--hv-ease), opacity 0.3s var(--hv-ease);
+}
+
+.hv-root .hv-live i {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-red) 45%, transparent);
+  transition: background 0.3s var(--hv-ease), box-shadow 0.3s var(--hv-ease);
+}
+
+.hv-root[data-camera="off"] .hv-live {
+  opacity: 0.55;
+}
+
+.hv-root[data-camera="ready"] .hv-live {
+  color: color-mix(in srgb, var(--color-red) 88%, transparent);
+}
+
+.hv-root[data-camera="ready"] .hv-live i {
+  background: var(--color-red);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--color-red) 80%, transparent);
+  animation: hv-live 2.8s ease-in-out infinite;
+}
+
+.hv-root[data-camera="loading"] .hv-live i {
+  background: var(--hv-amber);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-orange) 50%, transparent);
+  animation: hv-pulse 1.4s ease-in-out infinite;
+}
+
+.hv-root[data-camera="error"] .hv-live i {
+  background: var(--hv-rose);
+}
+
+.hv-root .hv-cam-res {
+  max-width: 72%;
+  overflow: hidden;
+  font-family: var(--hv-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: var(--hv-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hv-root .hv-mirror-bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--background-primary) 78%, transparent), transparent);
+}
+
+.hv-root .hv-gesture-label {
+  font-family: var(--hv-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--interactive-accent) 70%, transparent);
+}
+
+.hv-root .hv-fps-label {
+  font-family: var(--hv-mono);
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-corner {
+  position: absolute;
+  z-index: 7;
+  width: 9px;
+  height: 9px;
+  border: 0 solid color-mix(in srgb, var(--text-normal) 55%, transparent);
+  pointer-events: none;
+}
+
+.hv-root .hv-corner-tl {
+  top: 5px;
+  left: 5px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.hv-root .hv-corner-tr {
+  top: 5px;
+  right: 5px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.hv-root .hv-corner-bl {
+  bottom: 5px;
+  left: 5px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.hv-root .hv-corner-br {
+  right: 5px;
+  bottom: 5px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.hv-root .hv-cam-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 16px;
+  text-align: center;
+  background: radial-gradient(100% 100% at 50% 38%, color-mix(in srgb, var(--background-primary) 86%, transparent), color-mix(in srgb, var(--background-primary) 95%, transparent));
+  transition: opacity 0.25s var(--hv-ease), visibility 0.25s;
+}
+
+.hv-root .hv-cam-overlay[data-state="ready"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hv-root .hv-cam-overlay[data-state="off"] {
+  background: radial-gradient(100% 100% at 50% 38%, color-mix(in srgb, var(--background-primary) 84%, transparent), color-mix(in srgb, var(--background-primary) 94%, transparent));
+}
+
+.hv-root .hv-cam-overlay[data-state="error"] {
+  background: radial-gradient(100% 100% at 50% 38%, color-mix(in srgb, var(--background-primary) 88%, transparent), color-mix(in srgb, var(--background-primary) 96%, transparent));
+}
+
+.hv-root .hv-cam-glyph {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 16%, transparent);
+  border-top-color: var(--hv-mint);
+  border-radius: 50%;
+  animation: hv-spin 1.15s linear infinite;
+}
+
+.hv-root .hv-cam-overlay[data-state="off"] .hv-cam-glyph {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--text-normal) 20%, transparent);
+  animation: none;
+}
+
+.hv-root .hv-cam-overlay[data-state="off"] .hv-cam-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--interactive-accent) 32%, transparent);
+}
+
+.hv-root .hv-cam-overlay[data-state="error"] .hv-cam-glyph {
+  border-color: color-mix(in srgb, var(--color-red) 35%, transparent);
+  border-top-color: var(--hv-rose);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-red) 5%, transparent);
+  animation: none;
+}
+
+.hv-root .hv-cam-text {
+  max-width: 210px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--hv-muted);
+}
+
+.hv-root .hv-cam-overlay[data-state="error"] .hv-cam-text {
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-red) 90%, transparent);
+}
+
+.hv-root .hv-cam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin-top: 1px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
+  color: var(--hv-mint);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  transition: background 0.18s var(--hv-ease), border-color 0.18s var(--hv-ease);
+}
+
+.hv-root .hv-cam-btn:hover {
+  border-color: color-mix(in srgb, var(--interactive-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+}
+
+.hv-root .hv-cam-overlay[data-state="loading"] .hv-cam-btn {
+  display: none;
+}
+
+.hv-root .hv-cam-btn.is-hidden,
+.hv-root .hv-cam-cycle.is-hidden {
+  display: none;
+}
+
+.hv-root .hv-cam-overlay[data-state="error"] .hv-cam-btn {
+  border-color: color-mix(in srgb, var(--color-red) 30%, transparent);
+  background: color-mix(in srgb, var(--color-red) 7%, transparent);
+  color: var(--hv-rose);
+}
+
+.hv-root .hv-mirror-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-cam-cycle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-muted);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  transition: color 0.18s var(--hv-ease);
+}
+
+.hv-root .hv-cam-cycle:hover {
+  color: var(--hv-mint);
+}
+
+/* --------------------------------------------------------------------------
+   8. Guide & foot
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-guide {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hv-root .hv-guide-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-key {
+  justify-self: start;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--interactive-accent) 4%, transparent);
+  font-family: var(--hv-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--interactive-accent) 62%, transparent);
+  white-space: nowrap;
+}
+
+.hv-root .hv-rail-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--hv-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+}
+
+.hv-root .hv-dot {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--interactive-accent) 62%, transparent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+  animation: hv-breathe 4.6s ease-in-out infinite;
+}
+
+.hv-root .hv-foot-text {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   9. Help modal
+   -------------------------------------------------------------------------- */
+
+.hv-root .hv-help-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(80% 80% at 50% 40%, color-mix(in srgb, var(--background-primary) 62%, transparent), color-mix(in srgb, var(--background-primary) 86%, transparent));
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  transition: opacity 0.24s var(--hv-ease), visibility 0.24s;
+}
+
+.hv-root .hv-help-card {
+  position: relative;
+  width: min(520px, calc(100% - 8px));
+  max-height: calc(100% - 8px);
+  overflow-y: auto;
+  padding: 28px 30px 26px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 14%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--background-primary) 98%, transparent), color-mix(in srgb, var(--background-primary) 100%, transparent));
+  box-shadow:
+    0 44px 96px -34px color-mix(in srgb, var(--background-primary) 95%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 5%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--background-primary) 55%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-normal) 14%, transparent) transparent;
+  translate: 0 0;
+  scale: 1;
+  transition: translate 0.26s var(--hv-ease), scale 0.26s var(--hv-ease), opacity 0.26s var(--hv-ease);
+}
+
+.hv-root .hv-help-card::-webkit-scrollbar {
+  width: 4px;
+}
+
+.hv-root .hv-help-card::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-normal) 14%, transparent);
+}
+
+.hv-root .hv-help-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 26px;
+  left: 26px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--interactive-accent) 35%, transparent), transparent);
+}
+
+.hv-root .hv-help-modal[data-visible="false"] .hv-help-card {
+  opacity: 0;
+  translate: 0 10px;
+  scale: 0.99;
+}
+
+.hv-root .hv-help-close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--hv-dim);
+  font-size: 17px;
+  line-height: 1;
+  transition: color 0.16s var(--hv-ease), background 0.16s var(--hv-ease), border-color 0.16s var(--hv-ease);
+}
+
+.hv-root .hv-help-close:hover {
+  color: var(--hv-ink);
+  border-color: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 6%, transparent);
+}
+
+.hv-root .hv-help-card .hv-kicker {
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-help-card h2 {
+  margin: 11px 0 9px;
+  font-family: var(--hv-serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: 0.005em;
+  color: var(--hv-ink);
+}
+
+.hv-root .hv-help-card > p {
+  max-width: 46ch;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--hv-muted);
+}
+
+.hv-root .hv-help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 14px;
+}
+
+.hv-root .hv-help-gesture {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 10px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-normal) 2%, transparent);
+}
+
+.hv-root .hv-help-icon {
+  font-size: 18px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--interactive-accent) 85%, transparent);
+}
+
+.hv-root .hv-help-gesture b {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--hv-ink);
+}
+
+.hv-root .hv-help-gesture > span:last-child {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-help-card .hv-help-note {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--hv-dim);
+}
+
+.hv-root .hv-help-card .hv-primary-btn {
+  display: flex;
+  width: max-content;
+  margin: 12px 0 0 auto;
+}
+
+.hv-root .hv-help-card,
+.hv-root .hv-help-card p,
+.hv-root .hv-help-card span,
+.hv-root .hv-help-card b,
+.hv-root .hv-help-card h2 {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .hv-root .hv-gesture-hint {
+    bottom: 46px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .hv-root {
+    --hv-rail-w: 300px;
+    --hv-pad: 16px;
+  }
+
+  .hv-root .hv-rail {
+    padding-right: var(--hv-pad);
+    padding-left: var(--hv-pad);
+  }
+
+  .hv-root .hv-bottom-hint,
+  .hv-root .hv-bottom-status > .hv-bottom-divider:nth-last-child(2) {
+    display: none;
+  }
+
+  .hv-root .hv-mode {
+    gap: 9px;
+  }
+}
+
+@media (max-width: 940px) {
+  .hv-root {
+    --hv-rail-w: 280px;
+    --hv-pad: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "stage";
+  }
+
+  .hv-root .hv-rail {
+    position: absolute;
+    top: 76px;
+    right: 12px;
+    bottom: 12px;
+    width: var(--hv-rail-w);
+    padding: 14px var(--hv-pad) 12px;
+    border: 1px solid color-mix(in srgb, var(--text-normal) 13%, transparent);
+    border-radius: 4px;
+    background:
+      radial-gradient(120% 34% at 82% 0%, color-mix(in srgb, var(--interactive-accent) 6%, transparent), transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 92%, transparent), color-mix(in srgb, var(--background-primary) 95%, transparent));
+    box-shadow:
+      0 34px 76px -34px color-mix(in srgb, var(--background-primary) 95%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--text-normal) 4%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    backdrop-filter: blur(22px) saturate(1.15);
+  }
+
+  .hv-root .hv-rail::before {
+    display: none;
+  }
+
+  .hv-root .hv-stage {
+    grid-area: stage;
+  }
+
+  .hv-root .hv-zoom {
+    right: calc(var(--hv-rail-w) + 24px);
+    bottom: 48px;
+  }
+
+  .hv-root .hv-gesture-hint {
+    left: calc((100% - var(--hv-rail-w) - 12px) / 2);
+    bottom: 48px;
+  }
+
+  .hv-root .hv-bottom-status {
+    max-width: calc(100% - var(--hv-rail-w) - 48px);
+  }
+}
+
+@media (max-width: 700px) {
+  .hv-root {
+    --hv-rail-w: 260px;
+    --hv-pad: 12px;
+  }
+
+  .hv-root .hv-title {
+    font-size: 34px;
+  }
+
+  .hv-root .hv-lede,
+  .hv-root .hv-guide {
+    display: none;
+  }
+
+  .hv-root .hv-rail {
+    top: 72px;
+    right: 10px;
+    bottom: 10px;
+    padding: 13px var(--hv-pad) 10px;
+  }
+
+  .hv-root .hv-mode {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 8px;
+    padding-right: 8px;
+  }
+
+  .hv-root .hv-mode-icon {
+    width: 22px;
+  }
+
+  .hv-root .hv-mode-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .hv-root .hv-mirror-foot {
+    font-size: 8.5px;
+  }
+
+  .hv-root .hv-zoom {
+    right: calc(var(--hv-rail-w) + 20px);
+    bottom: 42px;
+  }
+
+  .hv-root .hv-stage-caption {
+    top: 20px;
+    left: 30px;
+  }
+
+  .hv-root .hv-stage-caption-zh {
+    display: none;
+  }
+
+  .hv-root .hv-help-card {
+    padding: 24px 20px 22px;
+  }
+
+  .hv-root .hv-help-card h2 {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hv-root .hv-gesture-hint {
+    display: none;
+  }
+
+  .hv-root .hv-zoom {
+    bottom: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hv-root .hv-bottom-status {
+    display: none;
+  }
+
+  .hv-root .hv-brand-sub,
+  .hv-root .hv-brand-sep {
+    display: none;
+  }
+
+  .hv-root .hv-help-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hv-root .hv-stage-caption {
+    display: none;
+  }
+}
+
+/* Short viewport (for example an 800x560 leaf): keep title, modes, mirror visible. */
+@media (max-height: 640px) {
+  .hv-root .hv-lede,
+  .hv-root .hv-guide,
+  .hv-root .hv-rail-foot {
+    display: none;
+  }
+
+  .hv-root .hv-mode-list {
+    margin-top: 8px;
+  }
+
+  .hv-root .hv-rule {
+    margin: 7px 0;
+  }
+
+  .hv-root .hv-mirror-head {
+    margin-bottom: 3px;
+  }
+
+  .hv-root .hv-mirror-foot {
+    margin-top: 4px;
+  }
+}
+
+/* Breathing room on tall displays without moving the 1200x740 layout. */
+@media (min-height: 860px) {
+  .hv-root .hv-rail {
+    padding-top: 22px;
+    padding-bottom: 16px;
+  }
+
+  .hv-root .hv-title {
+    margin-top: 12px;
+  }
+
+  .hv-root .hv-lede {
+    margin-top: 11px;
+  }
+
+  .hv-root .hv-mode-list {
+    gap: 4px;
+    margin-top: 20px;
+  }
+
+  .hv-root .hv-mode {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .hv-root .hv-mode.is-active::before {
+    top: 9px;
+    bottom: 9px;
+  }
+
+  .hv-root .hv-rule {
+    margin: 15px 0;
+  }
+
+  .hv-root .hv-mirror-head {
+    margin-bottom: 8px;
+  }
+
+  .hv-root .hv-mirror-foot {
+    margin-top: 9px;
+  }
+
+  .hv-root .hv-guide {
+    gap: 6px;
+  }
+
+  .hv-root .hv-rail-foot {
+    padding-top: 14px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Keyframes
+   -------------------------------------------------------------------------- */
+
+@keyframes hv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hv-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes hv-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes hv-finger {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--interactive-accent) 3%, transparent);
+  }
+}
+
+@keyframes hv-live {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--color-red) 80%, transparent);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 4px color-mix(in srgb, var(--color-red) 45%, transparent);
+  }
+}
+
+@keyframes hv-scan {
+  0% {
+    top: -38%;
+  }
+  100% {
+    top: 106%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-root .hv-spinner,
+  .hv-root .hv-cam-glyph,
+  .hv-root .hv-status-dot,
+  .hv-root .hv-live i,
+  .hv-root .hv-dot,
+  .hv-root .hv-gesture-finger,
+  .hv-root .hv-mirror-scan::after,
+  .hv-root[data-camera="loading"] .hv-icon-btn[data-action="camera"] svg {
+    animation: none;
+  }
+
+  .hv-root .hv-loading,
+  .hv-root .hv-empty,
+  .hv-root .hv-tooltip,
+  .hv-root .hv-gesture-hint,
+  .hv-root .hv-help-modal,
+  .hv-root .hv-help-card,
+  .hv-root .hv-mirror-canvas,
+  .hv-root .hv-icon-btn,
+  .hv-root .hv-mode,
+  .hv-root .hv-status-chip,
+  .hv-root .hv-status-dot,
+  .hv-root .hv-primary-btn,
+  .hv-root .hv-zoom-btn,
+  .hv-root .hv-cam-btn,
+  .hv-root .hv-cam-cycle,
+  .hv-root .hv-hint-close,
+  .hv-root .hv-help-close,
+  .hv-root .hv-live,
+  .hv-root .hv-live i {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Node action menu (custom, hand-operable)
+   -------------------------------------------------------------------------- */
+.hv-root .hv-node-menu {
+  position: absolute;
+  z-index: 14;
+  width: 218px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 16%, transparent);
+  border-radius: 5px;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--background-primary) 97%, transparent), color-mix(in srgb, var(--background-primary) 98%, transparent));
+  box-shadow:
+    0 24px 60px -24px color-mix(in srgb, var(--background-primary) 95%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-normal) 5%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  transform-origin: top left;
+  transition: opacity 0.14s var(--hv-ease), translate 0.14s var(--hv-ease), visibility 0.14s;
+}
+.hv-root .hv-node-menu[data-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -4px;
+}
+.hv-root .hv-node-menu[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+}
+.hv-root .hv-menu-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent);
+}
+.hv-root .hv-menu-kicker {
+  font-family: var(--hv-mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--hv-dim);
+}
+.hv-root .hv-menu-title {
+  font-size: 12px;
+  color: var(--hv-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hv-root .hv-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 5px;
+}
+.hv-root .hv-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  color: var(--hv-muted);
+  font-size: 11.5px;
+  text-align: left;
+  overflow: hidden;
+  transition: color 0.12s, background 0.12s;
+}
+.hv-root .hv-menu-item:hover,
+.hv-root .hv-menu-item.is-hover {
+  color: var(--hv-ink);
+  background: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
+}
+.hv-root .hv-menu-item.is-finishing {
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+.hv-root .hv-menu-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: var(--hv-mint);
+  opacity: 0.8;
+}
+.hv-root .hv-menu-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.hv-root .hv-menu-label {
+  position: relative;
+  z-index: 1;
+}
+.hv-root .hv-menu-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--hv-menu-progress, 0%);
+  height: 1px;
+  background: var(--hv-mint);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+  transition: width 0.06s linear;
+}
+
+/* Global hand pointer, only installed in the main Obsidian window. */
+.hv-global-hand {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+
+/* Transient zoom readout, visible while pinch-dragging vertically. */
+.hv-root .hv-zoom-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  z-index: 13;
+  min-width: 108px;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-orange) 32%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--background-primary) 90%, transparent);
+  color: var(--color-orange);
+  font-family: var(--hv-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.18s var(--hv-ease), translate 0.18s var(--hv-ease);
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--background-primary) 85%, transparent);
+}
+.hv-root .hv-zoom-pill[data-visible="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Obsidian theme bridge: UI and Canvas palette follow the active vault theme. */
+.hv-root {
+  --hv-bg: var(--background-primary);
+  --hv-bg-2: var(--background-secondary);
+  --hv-panel: var(--background-secondary);
+  --hv-line: var(--background-modifier-border);
+  --hv-line-soft: var(--background-modifier-border);
+  --hv-ink: var(--text-normal);
+  --hv-muted: var(--text-muted);
+  --hv-dim: var(--text-faint);
+  --hv-mint: var(--interactive-accent);
+  --hv-amber: var(--color-orange);
+  --hv-rose: var(--color-red);
+  --hv-accent: var(--interactive-accent);
+  color-scheme: normal;
+}
+.workspace-leaf-content .view-content.hv-leaf { background: var(--background-primary); }
+.hv-root { background: var(--background-primary); color: var(--text-normal); }
+.hv-root .hv-stage { background: var(--background-primary); }
+.hv-root .hv-search-block, .hv-root .hv-saved-views, .hv-root .hv-node-details { padding: 12px; border: 1px solid var(--background-modifier-border); border-radius: 10px; background: var(--background-secondary); box-shadow: 0 2px 8px var(--background-modifier-box-shadow); }
+.hv-root .hv-search-block, .hv-root .hv-saved-views { margin: 0 0 12px; }
+.hv-root .hv-search-label, .hv-root .hv-saved-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-normal); }
+.hv-root .hv-search-input, .hv-root .hv-search-filter, .hv-root .hv-saved-head input { box-sizing: border-box; width: 100%; min-height: 34px; margin-top: 7px; padding: 6px 9px; border: 1px solid var(--background-modifier-border); border-radius: 10px; color: var(--text-normal); background: var(--background-primary); }
+.hv-root .hv-saved-head input { min-width: 72px; margin-top: 0; }
+.hv-root .hv-search-results { display: grid; gap: 5px; margin-top: 8px; }
+.hv-root .hv-saved-list { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.hv-root .hv-search-result, .hv-root .hv-saved-item { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.hv-root .hv-search-result button, .hv-root .hv-saved-item button, .hv-root .hv-search-actions button, .hv-root .hv-saved-head button, .hv-root .hv-detail-actions button, .hv-root .hv-path-steps button { min-height: 30px; padding: 4px 8px; border: 1px solid var(--background-modifier-border); border-radius: 10px; color: var(--text-normal); background: var(--background-primary); cursor: pointer; }
+.hv-root .hv-search-pick, .hv-root .hv-saved-open { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.hv-root .hv-saved-open.is-active { border-color: var(--interactive-accent); box-shadow: inset 0 -2px 0 var(--interactive-accent); }
+.hv-root .hv-search-actions, .hv-root .hv-detail-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.hv-root .hv-search-empty { padding: 6px 2px; color: var(--text-muted); font-size: 11px; }
+.hv-root .hv-pinned-nodes { display: grid; gap: 5px; margin: 0 0 12px; }
+.hv-root .hv-pinned-item { min-height: 30px; padding: 5px 8px; border: 1px solid var(--background-modifier-border); border-radius: 10px; color: var(--text-normal); background: var(--background-secondary); text-align: left; cursor: pointer; }
+.hv-root .hv-node-details[data-visible="false"] { display: none; }
+.hv-root .hv-node-details { position: absolute; z-index: 12; top: 88px; left: 18px; width: min(360px, calc(100% - 36px)); max-height: calc(100% - 112px); overflow: auto; margin-bottom: 12px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); background: color-mix(in srgb, var(--background-secondary) 90%, transparent); }
+.hv-root .hv-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hv-root .hv-detail-head button { width: 28px; height: 28px; border: 1px solid var(--background-modifier-border); border-radius: 10px; color: var(--text-muted); background: var(--background-primary); cursor: pointer; }
+.hv-root .hv-detail-kicker { color: var(--text-accent); font-size: 10px; text-transform: uppercase; }
+.hv-root .hv-node-details h3 { margin: 5px 0; color: var(--text-normal); font-size: 15px; }
+.hv-root .hv-detail-path, .hv-root .hv-detail-excerpt, .hv-root .hv-detail-stats { margin-top: 6px; overflow-wrap: anywhere; color: var(--text-muted); font-size: 11px; line-height: 1.55; }
+.hv-root .hv-detail-excerpt { color: var(--text-normal); }
+.hv-root .hv-related-notes { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.hv-root .hv-related-notes .hv-detail-kicker { width: 100%; }
+.hv-root .hv-related-notes button { max-width: 100%; padding: 4px 7px; border: 1px solid var(--background-modifier-border); border-radius: 10px; color: var(--text-normal); background: var(--background-primary); text-align: left; cursor: pointer; }
+.hv-root .hv-path-steps { display: grid; gap: 5px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--background-modifier-border); }
+.hv-root .hv-layout-undo { position: absolute; z-index: 20; right: 18px; bottom: 18px; padding: 8px 12px; border: 1px solid var(--background-modifier-border); border-radius: 10px; color: var(--text-normal); background: var(--background-primary); }
+.hv-root button:focus-visible, .hv-root input:focus-visible, .hv-root select:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .hv-root { --hv-rail-w: 260px; --hv-pad: 10px; --hv-topbar-h: 52px; }
+  .hv-root .hv-rail-head .hv-lede, .hv-root .hv-guide, .hv-root .hv-rail-foot, .hv-root .hv-mirror-block { display: none; }
+  .hv-root .hv-rail { overflow-y: auto; }
+  .hv-root .hv-saved-head { flex-wrap: wrap; }
+  .hv-root .hv-node-details { top: 64px; left: 8px; width: min(270px, calc(100% - 16px)); max-height: calc(100% - 76px); }
+}
+
+/* Study plugins · Apple-inspired surfaces and controls */
+.hv-root, .sl-settings-handverse {
+  --sl-font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sl-canvas: color-mix(in srgb, var(--background-secondary) 84%, var(--background-primary));
+  --sl-panel: var(--background-primary);
+  --sl-inset: color-mix(in srgb, var(--text-normal) 6%, var(--background-primary));
+  --sl-line: color-mix(in srgb, var(--text-normal) 12%, var(--background-primary));
+  --sl-muted: var(--text-muted);
+  --sl-accent: var(--interactive-accent);
+  --sl-tint: color-mix(in srgb, var(--sl-accent) 12%, var(--sl-panel));
+  --sl-material: color-mix(in srgb, var(--sl-panel) 88%, transparent);
+  --sl-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 5%, transparent),
+               0 8px 24px -14px color-mix(in srgb, var(--text-normal) 18%, transparent);
+  --sl-radius: 16px;
+  --sl-control: 10px;
+  --sl-ease: cubic-bezier(.2, .75, .25, 1);
+  font-family: var(--sl-font);
+  font-optical-sizing: auto;
+}
+
+/* Keep the scene, overlay geometry, gesture hit targets and control visibility unchanged. */
+.hv-root {
+  --hv-ui: var(--sl-font);
+  --hv-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --hv-serif: var(--sl-font);
+}
+.hv-root .hv-topbar {
+  background: var(--sl-material);
+  backdrop-filter: saturate(1.3) blur(18px);
+  border-bottom-color: var(--sl-line);
+  box-shadow: 0 8px 18px -17px var(--text-muted);
+}
+.hv-root .hv-topbar::after, .hv-root .hv-rail::before { background: none; }
+.hv-root .hv-brand-mark {
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-accent) 12%, transparent);
+}
+.hv-root :is(.hv-brand-name, .hv-brand-sub, .hv-status-chip) {
+  font-family: var(--sl-font);
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.hv-root .hv-brand-name { font-size: 12px; }
+.hv-root .hv-rail {
+  background: var(--sl-canvas);
+  border-color: var(--sl-line);
+  box-shadow: var(--sl-shadow);
+}
+.hv-root :is(.hv-rail-head .hv-title, .hv-help-card h2) {
+  font-family: var(--sl-font);
+  font-weight: 710;
+  letter-spacing: -.03em;
+}
+.hv-root :is(.hv-search-block, .hv-saved-views, .hv-node-details, .hv-help-card, .hv-node-menu, .hv-mirror) {
+  border-color: var(--sl-line);
+  border-radius: var(--sl-radius);
+  box-shadow: var(--sl-shadow);
+}
+.hv-root :is(.hv-search-block, .hv-saved-views) { background: var(--sl-panel); }
+.hv-root :is(.hv-node-details, .hv-help-card, .hv-node-menu, .hv-tooltip) { background: var(--sl-panel); }
+.hv-root :is(.hv-mode, .hv-zoom-btn, .hv-icon-btn, .hv-help-gesture, .hv-menu-item, .hv-key) {
+  border-radius: var(--sl-control);
+}
+.hv-root .hv-mode[aria-pressed="true"] {
+  background: var(--sl-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-accent) 28%, var(--sl-line));
+}
+.hv-root :is(.hv-mode-title, .hv-search-label, .hv-saved-head, .hv-menu-title) { font-weight: 650; }
+.hv-root .hv-mode-title { font-family: var(--sl-font); letter-spacing: -.012em; }
+.hv-root :is(.hv-search-input, .hv-search-filter, .hv-saved-head input) {
+  border-color: var(--sl-line);
+  background: var(--sl-inset);
+}
+.hv-root :is(.hv-search-result button, .hv-saved-item button, .hv-search-actions button,
+             .hv-saved-head button, .hv-detail-actions button, .hv-path-steps button) {
+  border-color: var(--sl-line);
+}
+.hv-root .hv-saved-open.is-active { background: var(--sl-tint); }
+.hv-root :is(.hv-zoom, .hv-bottom-status, .hv-gesture-hint) {
+  background-color: var(--sl-material);
+  border-color: var(--sl-line);
+  border-radius: 12px;
+}
+.hv-root :is(.hv-icon-btn, .hv-zoom-btn, .hv-cam-btn, .hv-mode):active {
+  background-color: var(--sl-tint);
+}
+.hv-root :is(.hv-topbar, .hv-bottom-status, .hv-tooltip) { font-variant-numeric: tabular-nums; }
+@media (max-width: 940px) {
+  .hv-root .hv-rail {
+    background: var(--sl-material); border-radius: var(--sl-radius);
+    backdrop-filter: saturate(1.25) blur(18px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .hv-root :is(.hv-topbar, .hv-rail, .hv-zoom, .hv-bottom-status, .hv-gesture-hint, .hv-tooltip, .hv-node-menu) {
+    background-color: var(--sl-panel);
+    backdrop-filter: none;
+  }
+}
+.sl-settings-handverse {
+  color: var(--text-normal);
+  line-height: 1.5;
+}
+.sl-settings-handverse > :is(h2, div > h2) {
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  color: var(--text-normal);
+}
+.sl-settings-handverse > .setting-item {
+  padding: 12px;
+  border: 1px solid var(--sl-line);
+  border-radius: 13px;
+  background-color: var(--sl-panel);
+  margin-block: 6px;
+}
+.sl-settings-handverse .setting-item-name {
+  font-weight: 650;
+}
+.sl-settings-handverse .setting-item-description {
+  line-height: 1.5;
+}
+.sl-settings-handverse .setting-item :is(input:not([type=range], [type=checkbox]), textarea, select) {
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-control);
+  background-color: var(--sl-inset);
+  color: var(--text-normal);
+  box-shadow: none;
+}
+.sl-settings-handverse :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+
+/* Compact leaf: the stage stays full width, with tools available on demand. */
+.hv-root .hv-topbar .hv-tools-toggle { display: none; }
+.hv-root[data-compact="true"] {
+  --hv-topbar-h: 52px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "topbar" "stage";
+}
+.hv-root[data-compact="true"] .hv-topbar { padding-inline: 10px; gap: 5px; }
+.hv-root[data-compact="true"] .hv-top-actions { gap: 3px; }
+.hv-root[data-compact="true"] .hv-topbar .hv-tools-toggle { display: inline-flex; }
+.hv-root[data-compact="true"] .hv-topbar .hv-icon-btn { inline-size: 29px; block-size: 29px; }
+.hv-root[data-compact="true"] .hv-brand { gap: 6px; }
+.hv-root[data-compact="true"] .hv-brand-name { overflow: hidden; text-overflow: ellipsis; }
+.hv-root[data-compact="true"] :is(.hv-brand-sep, .hv-brand-sub) { display: none; }
+.hv-root[data-compact="true"] .hv-rail {
+  position: absolute;
+  inset: calc(var(--hv-topbar-h) + 8px) 8px 8px auto;
+  width: min(290px, calc(100% - 16px));
+  background: var(--sl-panel);
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius);
+  box-shadow: var(--sl-shadow);
+  backdrop-filter: none;
+}
+.hv-root[data-compact="true"][data-tools-open="false"] .hv-rail { display: none; }
+.hv-root[data-compact="true"] .hv-rail .hv-title { font-size: 1.55em; }
+.hv-root[data-compact="true"] .hv-rail .hv-mirror-block { display: block; }
+.hv-root[data-compact="true"] .hv-zoom { right: 12px; bottom: 46px; }
+.hv-root[data-compact="true"] .hv-bottom-status { max-width: calc(100% - 24px); }
+.hv-root[data-compact="true"] .hv-gesture-hint { left: 50%; max-width: calc(100% - 72px); }
+.hv-root[data-compact="true"] .hv-node-details { max-width: calc(100% - 24px); }

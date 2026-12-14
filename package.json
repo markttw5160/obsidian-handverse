@@ -1,0 +1,13 @@
+{
+  "name": "handverse-obsidian",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Handverse 手宇宙 — a searchable, filterable 3D Obsidian note constellation.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check main.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.5"
+  }
+}
